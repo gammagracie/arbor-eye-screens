@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Arbor &amp; Eye | Screens by size</title>
+<link rel="stylesheet" href="fonts/neuzeit.css">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root { --paper: #FDFDFB; --ink: #141414; --soft: #6E6A63; --line: #E7E4DE; --well: #F1F0EC; }
+* { box-sizing: border-box; } html { color-scheme: light; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Neuzeit Grotesk", "Helvetica Neue", Helvetica, sans-serif; font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; } a { color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.top { border-bottom: 1px solid var(--line); padding: 22px clamp(20px, 5vw, 80px); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.top img { height: 46px; display: block; }
+.top p { margin: 0; color: var(--soft); font-size: 14px; text-align: right; }
+main { padding: 8px clamp(20px, 5vw, 80px) 90px; }
+h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+h2 { font-family: "EB Garamond", serif; font-weight: 400; font-size: 34px; line-height: 1.15; margin: 0 0 22px; }
+/* the three side by side; every picture stands on the same line, so changing a size moves nothing */
+.row { --tall: clamp(250px, 50vh, 480px); display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1.1fr) minmax(0, 1.1fr); gap: clamp(28px, 3.6vw, 64px); padding-top: 48px; }
+.hold { height: var(--tall); display: flex; align-items: flex-end; }
+.pic { display: block; max-width: 100%; box-shadow: 0 0 0 1px var(--line), 0 10px 30px -10px rgba(20,20,20,.28); transition: box-shadow .35s ease; }
+.pic:hover { box-shadow: 0 0 0 1px #cfcbc3, 0 16px 42px -10px rgba(20,20,20,.42); }
+.pic img { display: block; width: auto; height: auto; max-width: 100%; max-height: var(--tall); }
+.choose { display: block; width: 100%; max-width: 340px; margin: 26px 0 16px; padding: 10px 34px 10px 12px; font: inherit; color: var(--ink); border: 1px solid #cbc6bc; border-radius: 0; cursor: pointer; appearance: none; background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23141414' stroke-width='1.2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center / 11px; }
+.choose:hover { border-color: var(--ink); }
+.kind small { display: block; font-size: 14px; color: var(--soft); margin-top: 2px; }
+.size { text-decoration: underline; text-decoration-color: #bdb8ae; text-underline-offset: 4px; text-decoration-thickness: 1px; } .size:hover { text-decoration-color: var(--ink); }
+/* lightbox */
+dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--well); color: var(--ink); overflow: hidden; }
+dialog[open] { display: grid; grid-template: auto minmax(0, 1fr) / 220px minmax(0, 1fr); }
+.bar { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px; padding: 14px 24px; background: var(--paper); border-bottom: 1px solid var(--line); }
+.bar h3 { margin: 0; font-weight: 400; font-size: 19px; text-align: center; } .bar .where { color: var(--soft); } .bar .where b { color: var(--ink); font-weight: 400; }
+.bar .x { justify-self: end; padding: 6px 0 6px 12px; }
+.list { overflow: auto; overscroll-behavior: contain; padding: 18px 12px 30px 24px; background: var(--paper); border-right: 1px solid var(--line); }
+.list h4 { font-family: "EB Garamond", serif; font-weight: 400; font-size: 19px; margin: 18px 0 4px; } .list h4:first-child { margin-top: 0; }
+.list button { display: block; width: 100%; text-align: left; padding: 3px 0; color: var(--soft); } .list button:hover { color: var(--ink); } .list button[aria-current=true] { color: var(--ink); font-weight: 700; }
+.pick { display: none; }
+.stage { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; }
+.frame { background: #fff; overflow: hidden auto; overscroll-behavior: contain; box-shadow: 0 0 0 1px #dedad2, 0 18px 50px -16px rgba(20,20,20,.35); scrollbar-width: thin; }
+.frame:focus-visible { outline: 1px solid #8f8a80; outline-offset: 2px; }
+.frame img { display: block; width: 100%; height: auto; }
+.more { position: absolute; margin: 0; bottom: 8px; left: 0; right: 0; text-align: center; font-size: 14px; color: var(--soft); pointer-events: none; }
+.arr { position: absolute; top: 50%; transform: translateY(-50%); width: 56px; height: 90px; display: grid; place-items: center; color: var(--soft); } .arr:hover { color: var(--ink); } .arr svg { width: 18px; height: 44px; fill: none; stroke: currentColor; stroke-width: 1.2; }
+.prev { left: 4px; } .next { right: 4px; }
+@media (max-width: 760px) {
+  .top { flex-direction: column; align-items: flex-start; gap: 10px; } .top p { text-align: left; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 52px; } .hold { height: auto; } .choose { max-width: none; }
+  dialog[open] { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr); } .list { display: none; }
+  .bar { grid-template-columns: 1fr auto; padding: 12px 16px; gap: 2px 12px; } .bar h3 { font-size: 16px; text-align: left; order: -1; } .bar .x { order: 0; } .bar .where { grid-column: 1 / -1; order: 1; font-size: 14px; }
+  .pick { display: block; padding: 8px 16px; background: var(--paper); border-bottom: 1px solid var(--line); } .pick select { width: 100%; font: inherit; font-size: 16px; padding: 8px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+  .arr { width: 36px; } .prev { left: 0; } .next { right: 0; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="top"><img src="logo.svg" alt="Arbor &amp; Eye"><p>Click a picture to browse every page at that size.<br>Click an underlined size to open it live in Chrome’s inspector.</p></header>
+<main><h1>Arbor &amp; Eye, every page at every size</h1></main>
+<dialog aria-labelledby="lbT">
+  <div class="bar"><span class="where"></span><h3 id="lbT"></h3><button class="x" type="button">Close</button></div>
+  <div class="pick"><select aria-label="Page"></select></div>
+  <nav class="list" aria-label="Pages"></nav>
+  <div class="stage"><div class="frame" tabindex="0"><img alt=""></div><p class="more"></p>
+    <button class="arr prev" type="button" aria-label="Previous page"><svg viewBox="0 0 18 44"><path d="M16 2 2 22l14 20"/></svg></button>
+    <button class="arr next" type="button" aria-label="Next page"><svg viewBox="0 0 18 44"><path d="m2 2 14 20L2 42"/></svg></button></div>
+</dialog>
+<script src="data.js"></script>
+<script>
+const D = window.SCREENS.sizes, $ = s => document.querySelector(s), el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
+const name = z => `${z.label} | ${z.w}x${z.h} px`;
+const web = location.protocol !== 'file:';   // the copy online: the size titles open the page of the site itself
+const live = (z, s) => web ? 'https://gammagracie.github.io/arbor-eye/' + (s ? s.u : 'index.html') : `arboreye://${z.id}/${encodeURIComponent(s ? s.u : 'index.html')}`;   // answered by the "Arbor Eye Sizes" app on this Mac
+const sizeLink = (z, s) => el('a', { className: 'size', href: live(z, s), textContent: name(z), title: web ? 'Open this page of the live site' : 'Open this page in Chrome at this size', ...(web && { target: '_blank', rel: 'noopener' }) });
+if (web) $('.top p').innerHTML = 'Click a picture to browse every page at that size.<br>Click an underlined size to open that page of the live site.';
+const row = el('div', { className: 'row' }); $('main').append(row);
+for (const [k, t, first] of [['desktop', 'Desktop', '3840x1834'], ['tablet', 'Tablet', '820x1180'], ['mobile', 'Mobile', '375x812']]) {
+  const zs = D.filter(z => z.kind === k); if (!zs.length) continue;
+  const img = el('img'), b = el('button', { className: 'pic', type: 'button' }, img), ch = el('select', { className: 'choose' }), info = el('div'); ch.setAttribute('aria-label', t + ' size');
+  const opt = z => el('option', { value: z.id, textContent: `${z.w}x${z.h}${z.device ? ', ' + z.device : z.label !== t ? ', ' + z.label.replace('Desktop ', '') : ''}` });
+  if (k === 'desktop') zs.forEach(z => ch.append(opt(z)));
+  else for (const [g, f] of [['Portrait', z => z.h > z.w], ['Landscape', z => z.w > z.h]]) { const L = zs.filter(f); if (L.length) ch.append(el('optgroup', { label: g }, ...L.map(opt))); }
+  const pick = () => { const z = D.find(z => z.id === ch.value); img.width = z.w; img.height = z.h; img.src = `thumbs/${z.id}.jpg`; img.alt = `Homepage, ${name(z)}`; b.onclick = () => open(z, 0); info.replaceChildren(sizeLink(z), el('small', { textContent: z.shots.length + ' pages' })); };
+  if (zs.some(z => z.id === first)) ch.value = first; ch.onchange = pick; pick();
+  row.append(el('section', { className: 'kind ' + k }, el('h2', { textContent: t }), el('div', { className: 'hold' }, b), ch, info));
+}
+const dlg = $('dialog'), fr = $('.frame'), im = $('.frame img'), list = $('.list'), sel = $('.pick select'); let Z, I = 0;
+function open(z, i) {
+  Z = z; list.replaceChildren(); sel.replaceChildren(); let g = '', og;
+  z.shots.forEach((s, j) => { if (s.g !== g) { g = s.g; list.append(el('h4', { textContent: g })); og = el('optgroup', { label: g }); sel.append(og); }
+    const b = el('button', { type: 'button', textContent: s.n }); b.dataset.i = j; b.onclick = () => show(j); list.append(b); og.append(el('option', { value: j, textContent: s.n })); });
+  if (!dlg.open) dlg.showModal(); show(i); fr.focus({ preventScroll: true });
+}
+function show(i) {
+  const n = Z.shots.length; I = (i + n) % n; const s = Z.shots[I];
+  $('#lbT').replaceChildren(sizeLink(Z, s)); $('.where').replaceChildren(el('b', { textContent: s.g === s.n ? s.n : `${s.g}, ${s.n}` }), `  ${I + 1} of ${n}`);
+  im.removeAttribute('src'); im.width = s.pw; im.height = s.ph; im.src = s.f; im.alt = `${s.g}, ${s.n} at ${name(Z)}`; fit(); fr.scrollTop = (s.at || 0) * fr.clientWidth * s.ph / s.pw;
+  list.querySelectorAll('button').forEach(b => { const on = +b.dataset.i === I; b.setAttribute('aria-current', on); if (on) b.scrollIntoView({ block: 'nearest' }); }); sel.value = I;
+  const tall = s.ph / s.pw > Z.h / Z.w * 1.01; $('.more').textContent = tall ? (s.cut ? 'Scroll inside the picture (first part of a long page)' : 'Scroll inside the picture for the rest of the page') : '';
+  [I + 1, I - 1].forEach(k => { new Image().src = Z.shots[(k + n) % n].f; });
+  history.replaceState(null, '', `#${Z.id}/${s.id}`);
+}
+// the picture sits in a window of the size's own shape, as large as fits, never past its real size
+function fit() { const r = $('.stage').getBoundingClientRect(), k = Math.min((r.width - (r.width < 600 ? 76 : 136)) / Z.w, (r.height - 80) / Z.h, 1); fr.style.width = Z.w * k + 'px'; fr.style.height = Z.h * k + 'px'; }
+$('.prev').onclick = () => show(I - 1); $('.next').onclick = () => show(I + 1); $('.x').onclick = () => dlg.close(); sel.onchange = () => show(+sel.value);
+dlg.addEventListener('close', () => history.replaceState(null, '', location.pathname + location.search));
+dlg.addEventListener('keydown', e => { if (e.target === sel) return; if (e.key === 'ArrowRight') { e.preventDefault(); show(I + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); show(I - 1); } });
+addEventListener('resize', () => { if (dlg.open) fit(); });
+const [hz, hp] = location.hash.slice(1).split('/'), z0 = D.find(z => z.id === hz); if (z0) open(z0, Math.max(0, z0.shots.findIndex(s => s.id === hp)));
+</script>
+</body>
+</html>
