@@ -29,6 +29,7 @@ h2 { font-family: "EB Garamond", serif; font-weight: 400; font-size: 34px; line-
 .choose:hover { border-color: var(--ink); }
 .kind small { display: block; font-size: 14px; color: var(--soft); margin-top: 2px; }
 .size { text-decoration: underline; text-decoration-color: #bdb8ae; text-underline-offset: 4px; text-decoration-thickness: 1px; } .size:hover { text-decoration-color: var(--ink); }
+.plain { font-size: 14px; color: var(--soft); margin-left: 16px; text-decoration-color: #cfcbc3; text-underline-offset: 4px; text-decoration-thickness: 1px; } .plain:hover { color: var(--ink); }
 /* lightbox */
 dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--well); color: var(--ink); overflow: hidden; }
 dialog[open] { display: grid; grid-template: auto minmax(0, 1fr) / 220px minmax(0, 1fr); }
@@ -72,10 +73,12 @@ dialog[open] { display: grid; grid-template: auto minmax(0, 1fr) / 220px minmax(
 <script>
 const D = window.SCREENS.sizes, $ = s => document.querySelector(s), el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
 const name = z => `${z.label} | ${z.w}x${z.h} px`;
-const web = location.protocol !== 'file:';   // the copy online: the size titles open the page of the site itself
-const live = (z, s) => web ? 'https://gammagracie.github.io/arbor-eye/' + (s ? s.u : 'index.html') : `arboreye://${z.id}/${encodeURIComponent(s ? s.u : 'index.html')}`;   // answered by the "Arbor Eye Sizes" app on this Mac
-const sizeLink = (z, s) => el('a', { className: 'size', href: live(z, s), textContent: name(z), title: web ? 'Open this page of the live site' : 'Open this page in Chrome at this size', ...(web && { target: '_blank', rel: 'noopener' }) });
-if (web) $('.top p').innerHTML = 'Click a picture to browse every page at that size.<br>Click an underlined size to open that page of the live site.';
+const web = location.protocol !== 'file:', mac = /Mac/.test(navigator.platform) && !navigator.maxTouchPoints;   // online: on a Mac the size titles open the inspector too (with the "Arbor Eye Sizes" app), elsewhere the page of the live site
+const page = s => 'https://gammagracie.github.io/arbor-eye/' + (s ? s.u : 'index.html'), tab = { target: '_blank', rel: 'noopener' };
+const live = (z, s) => `arboreye://${z.id}/${encodeURIComponent(s ? s.u : 'index.html')}`;   // answered by the "Arbor Eye Sizes" app on this Mac
+const sizeLink = (z, s) => el('a', { className: 'size', textContent: name(z), ...(web && !mac ? { href: page(s), title: 'Open this page of the live site', ...tab } : { href: live(z, s), title: 'Open this page in Chrome’s inspector at this size' }) });
+const pageLink = s => web && mac ? [el('a', { className: 'plain', href: page(s), textContent: 'Live page', title: 'Open this page of the live site, without the inspector', ...tab })] : [];
+if (web) $('.top p').innerHTML = 'Click a picture to browse every page at that size.<br>' + (mac ? 'Click an underlined size to open it live in Chrome’s inspector (needs the Arbor Eye Sizes app).' : 'Click an underlined size to open that page of the live site.');
 const row = el('div', { className: 'row' }); $('main').append(row);
 for (const [k, t, first] of [['desktop', 'Desktop', '3840x1834'], ['tablet', 'Tablet', '820x1180'], ['mobile', 'Mobile', '375x812']]) {
   const zs = D.filter(z => z.kind === k); if (!zs.length) continue;
@@ -83,7 +86,7 @@ for (const [k, t, first] of [['desktop', 'Desktop', '3840x1834'], ['tablet', 'Ta
   const opt = z => el('option', { value: z.id, textContent: `${z.w}x${z.h}${z.device ? ', ' + z.device : z.label !== t ? ', ' + z.label.replace('Desktop ', '') : ''}` });
   if (k === 'desktop') zs.forEach(z => ch.append(opt(z)));
   else for (const [g, f] of [['Portrait', z => z.h > z.w], ['Landscape', z => z.w > z.h]]) { const L = zs.filter(f); if (L.length) ch.append(el('optgroup', { label: g }, ...L.map(opt))); }
-  const pick = () => { const z = D.find(z => z.id === ch.value); img.width = z.w; img.height = z.h; img.src = `thumbs/${z.id}.jpg`; img.alt = `Homepage, ${name(z)}`; b.onclick = () => open(z, 0); info.replaceChildren(sizeLink(z), el('small', { textContent: z.shots.length + ' pages' })); };
+  const pick = () => { const z = D.find(z => z.id === ch.value); img.width = z.w; img.height = z.h; img.src = `thumbs/${z.id}.jpg`; img.alt = `Homepage, ${name(z)}`; b.onclick = () => open(z, 0); info.replaceChildren(sizeLink(z), el('small', {}, z.shots.length + ' pages', ...pageLink())); };
   if (zs.some(z => z.id === first)) ch.value = first; ch.onchange = pick; pick();
   row.append(el('section', { className: 'kind ' + k }, el('h2', { textContent: t }), el('div', { className: 'hold' }, b), ch, info));
 }
@@ -96,7 +99,7 @@ function open(z, i) {
 }
 function show(i) {
   const n = Z.shots.length; I = (i + n) % n; const s = Z.shots[I];
-  $('#lbT').replaceChildren(sizeLink(Z, s)); $('.where').replaceChildren(el('b', { textContent: s.g === s.n ? s.n : `${s.g}, ${s.n}` }), `  ${I + 1} of ${n}`);
+  $('#lbT').replaceChildren(sizeLink(Z, s), ...pageLink(s)); $('.where').replaceChildren(el('b', { textContent: s.g === s.n ? s.n : `${s.g}, ${s.n}` }), `  ${I + 1} of ${n}`);
   im.removeAttribute('src'); im.width = s.pw; im.height = s.ph; im.src = s.f; im.alt = `${s.g}, ${s.n} at ${name(Z)}`; fit(); fr.scrollTop = (s.at || 0) * fr.clientWidth * s.ph / s.pw;
   list.querySelectorAll('button').forEach(b => { const on = +b.dataset.i === I; b.setAttribute('aria-current', on); if (on) b.scrollIntoView({ block: 'nearest' }); }); sel.value = I;
   const tall = s.ph / s.pw > Z.h / Z.w * 1.01; $('.more').textContent = tall ? (s.cut ? 'Scroll inside the picture (first part of a long page)' : 'Scroll inside the picture for the rest of the page') : '';
