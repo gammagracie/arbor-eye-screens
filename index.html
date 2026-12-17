@@ -104,15 +104,16 @@ function show(i) {
   list.querySelectorAll('button').forEach(b => { const on = +b.dataset.i === I; b.setAttribute('aria-current', on); if (on) b.scrollIntoView({ block: 'nearest' }); }); sel.value = I;
   const tall = s.ph / s.pw > Z.h / Z.w * 1.01; $('.more').textContent = tall ? (s.cut ? 'Scroll inside the picture (first part of a long page)' : 'Scroll inside the picture for the rest of the page') : '';
   [I + 1, I - 1].forEach(k => { new Image().src = Z.shots[(k + n) % n].f; });
-  history.replaceState(null, '', `#${Z.id}/${s.id}`);
+  history.replaceState(null, '', `#${Z.id}/${s.id}`); dlg.dispatchEvent(new Event('shown'));   // comments.js listens
 }
 // the picture sits in a window of the size's own shape, as large as fits, never past its real size
 function fit() { const r = $('.stage').getBoundingClientRect(), k = Math.min((r.width - (r.width < 600 ? 76 : 136)) / Z.w, (r.height - 80) / Z.h, 1); fr.style.width = Z.w * k + 'px'; fr.style.height = Z.h * k + 'px'; }
 $('.prev').onclick = () => show(I - 1); $('.next').onclick = () => show(I + 1); $('.x').onclick = () => dlg.close(); sel.onchange = () => show(+sel.value);
 dlg.addEventListener('close', () => history.replaceState(null, '', location.pathname + location.search));
-dlg.addEventListener('keydown', e => { if (e.target === sel) return; if (e.key === 'ArrowRight') { e.preventDefault(); show(I + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); show(I - 1); } });
+dlg.addEventListener('keydown', e => { if (e.target === sel || e.target.matches('textarea')) return; if (e.key === 'ArrowRight') { e.preventDefault(); show(I + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); show(I - 1); } });
 addEventListener('resize', () => { if (dlg.open) fit(); });
 const [hz, hp] = location.hash.slice(1).split('/'), z0 = D.find(z => z.id === hz); if (z0) open(z0, Math.max(0, z0.shots.findIndex(s => s.id === hp)));
 </script>
+<script src="comments.js"></script>
 </body>
 </html>
